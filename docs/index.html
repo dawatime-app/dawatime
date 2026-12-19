@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DawaTime</title>
+<meta name="theme-color" content="#0B5D52">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="DawaTime">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+:root{--teal:#0B5D52;--teal2:#0E7A6A;--coral:#FF7A59;--amber:#F5B544;--bg:#F2F5F4;--card:#fff;--ink:#17302B;--mut:#6B7F7A;--line:#E3EBE8;--red:#D64545;--radius:18px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+header{background:#fff;padding:calc(14px + env(safe-area-inset-top)) 18px 12px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+header h1{margin:0;font-size:24px;letter-spacing:-.02em}
+header .sub{color:var(--mut);font-size:13px;margin-top:2px}
+.accent{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--teal),var(--amber),var(--coral));margin-top:10px}
+main{max-width:640px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px;box-shadow:0 2px 10px rgba(11,93,82,.05)}
+.card h2{margin:0 0 10px;font-size:17px}
+.card h3{margin:14px 0 8px;font-size:15px}
+.mut{color:var(--mut);font-size:13px}
+.row{display:flex;align-items:center;gap:12px}
+.grow{flex:1;min-width:0}
+.btn{border:0;border-radius:12px;padding:11px 16px;font-size:15px;font-weight:600;cursor:pointer;background:#EDF3F1;color:var(--ink)}
+.btn.primary{background:var(--teal);color:#fff}
+.btn.coral{background:var(--coral);color:#fff}
+.btn.small{padding:8px 12px;font-size:13px;border-radius:10px}
+.btn.danger{background:#FDECEC;color:var(--red)}
+.btn:disabled{opacity:.5}
+.btn:active{transform:scale(.98)}
+.chip{display:inline-block;padding:5px 10px;border-radius:999px;background:#EDF3F1;font-size:12px;font-weight:600;margin:2px}
+.chip.warn{background:#FFF3D6;color:#8A6200}
+.chip.bad{background:#FDECEC;color:var(--red)}
+.chip.good{background:#E2F4EC;color:var(--teal)}
+.avatar{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;color:#fff;flex:none;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.97);border-top:1px solid var(--line);display:flex;padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:30}
+nav button{flex:1;border:0;background:none;padding:8px 2px;border-radius:12px;font-size:12px;font-weight:600;color:var(--mut);cursor:pointer}
+nav button .ic{display:block;font-size:20px;margin-bottom:2px}
+nav button.on{background:#E2F4EC;color:var(--teal)}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;font-size:16px;background:#fff;color:var(--ink);margin:4px 0 12px}
+label{font-size:13px;font-weight:600;color:var(--mut)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.days{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}
+.days button{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:#fff;font-weight:700;cursor:pointer}
+.days button.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.modal{position:fixed;inset:0;background:rgba(10,30,26,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
+.sheet h2{margin:0 0 14px}
+.ringwrap{display:flex;align-items:center;gap:16px}
+.bar{height:8px;background:#EDF3F1;border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--teal2);border-radius:4px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));background:var(--ink);color:#fff;padding:12px 18px;border-radius:999px;font-size:14px;z-index:80;max-width:92vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.empty{text-align:center;padding:28px 10px;color:var(--mut)}
+.empty .big{font-size:44px}
+.demo{position:fixed;inset:0;background:#fff;z-index:60;display:flex;flex-direction:column;padding:calc(20px + env(safe-area-inset-top)) 22px calc(20px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto}
+.demo .icon{font-size:64px;text-align:center;margin:26px 0 10px}
+.demo h2{text-align:center;font-size:24px;margin:6px 0}
+.demo p{color:var(--mut);line-height:1.55;text-align:center}
+.how{background:#EAF6F2;border-radius:14px;padding:14px;margin:16px 0;line-height:1.5;font-size:14px}
+.dots{text-align:center;letter-spacing:4px;color:#C8D8D3;font-size:11px}
+.dots b{color:var(--teal)}
+.seg{display:flex;background:#EDF3F1;border-radius:12px;padding:4px;margin:6px 0 12px}
+.seg button{flex:1;border:0;background:none;padding:10px;border-radius:9px;font-weight:700;cursor:pointer;color:var(--mut)}
+.seg button.on{background:#fff;color:var(--teal);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.overdue{border-color:#F3C2C2;background:#FFF7F7}
+.done{opacity:.72}
+a{color:var(--teal)}
+.listitem{padding:12px 0;border-bottom:1px solid var(--line)}
+.listitem:last-child{border-bottom:0}
+</style>
+</head>
+<body>
+<header><h1>💊 DawaTime</h1><div class="sub" id="hsub"></div><div class="accent"></div></header>
+<main id="app"></main>
+<nav id="nav"></nav>
+<div id="overlay"></div>
+<script>
+"use strict";
+const DARIJA = {"medMale": ["Yallah batal, wa9t dwa w nta 9adha", "Ma3likch bro, khod hadi w kamel nharek b 9owa", "Hana 3la sadi9i ghayakhd dwah, respect", "Guess who's on time for his medicine today .... batal", "Wa9t dwa wsel bro, ma kayn la taakhir la a3dar", "Khodha w kamel batal, 30 secondes w salina", "Sadi9i, sa7tek ma katstennach, khod dwa dialek daba", "Bro, discipline hiya sirr, w hadi khatwa okhra", "Yallah batal, kass lma w had l7abba w nhar ykemmel", "Ma3likch sadi9i, hadi ghir wa7da w twelli libre", "Guess who's building discipline one dose at a time .... bro", "Batal ma kaynsach sa7to, khodha f wa9tha", "Bro, sa7a hiya rras mal, w batal kay7afed 3la rras mal", "Sadi9i, kol prise khatwa l9oddam, ma tw9efch", "Yallah bro, khodha b hdo2 w rje3 l nharek b 9owa", "Batal kay3ref belli lwa9t howa sirr, w lwa9t wsel", "Ma tfekerch bzaf bro, khodha w kamel tri9ek", "Sadi9i, dwa dialek kaytsennak, jawbo b7al batal", "Guess who showed up for himself today .... batal", "Bro, ma kayn la stress la drama, ghir dwa w lma w discipline", "Yallah sadi9i, prise wa7da w nhar ydoz 3la khir", "Batal kaykhdem 3la rasso kol nhar, w lyoum tani", "Ma3likch bro, ana nfekrek w nta dir l geste", "Sadi9i, ghadda ghadi tchker rasek 3la had lwa7da", "Guess who's close to being done for today .... kamel batal", "Bro, kol nhar katakhodha f wa9tha, jismek kaygoul lik merci", "Yallah batal, khodha w khalli lba9i 3la lwa9t", "Sadi9i ma kaykhallich sa7to f liste d attente", "Bro, hadi machi ghir 7abba, hadi discipline dial batal", "Ma3likch batal, khodha w kamel b ra7a", "Guess who remembered without anyone telling him .... sadi9i", "Yallah bro, sa7tek katstahl had jouj d9aye9", "Batal, khod nafas, khod dwa dialek, w kamel b thabat", "Sadi9i, dwa dialek w nta team, w team ma kaykhsserch", "Bro, wa9t dwa ma kaytsennach, w batal ma kaytakhirch", "Yallah batal, wa7da w rje3 l dakchi li katbghi", "Ma3likch sadi9i, had lprise sgira walakin lfar9 kbir", "Guess who is the main character today .... batal", "Bro, sa7a ma katjich b sedfa, katji b discipline", "Sadi9i, khodha b7al batal w kamel nharek mertah", "Yallah bro, lyoum tani ghadi tkon f lwa9t", "Batal kay7tarem wa9to w sa7to, khod dwa dialek", "Ma3likch bro, ghir hadi w salina l7ikaya", "Sadi9i, kol prise victoire, w nta katrebah nhar b nhar", "Guess who's on a strong streak .... batal", "Bro, khodha daba w khalli ghadda ychker lyoum", "Yallah batal, thabat dialek howa 9owtek", "Sadi9i, ma kayn hata sabab bach t2ajel sa7tek", "Bro, bsa7a w lhna, khod hada w kamel b 9owa", "Batal, salina had lwa9t b discipline w respect"], "countdownMale": ["T7lila 9erbat batal, w nta wajed b7al dima", "Ma3likch bro, t7lila ghir etape w ghadi tdoz", "Hana 3la sadi9i ghadi ydoz t7lila b thabat", "Guess who's counting down like a pro .... batal", "Batal ma kaykhafch men t7lila, kaywajeh w ykemmel", "Bro, ghir chwiya dial dam w bzaf dial ra7a men be3d", "Sadi9i, countdown kayn9es w nta a9wa men lkhawf", "Yallah batal, nhar b nhar w ghadi nwslo b hdo2", "Ma3likch bro, ana m3ak f countdown ligne b ligne", "Sadi9i, t7lila tsawira sgira 3la sa7tek, machi imti7an", "Guess who's almost there .... kamel batal", "Bro, sa7a hiya rras mal w t7lila hiya l inventaire dialha", "Batal kayhtem b sa7to bla drama, respect sadi9i", "Ma tfekerch bzaf bro, lyoum nhar 3adi w ana m3ak", "Sadi9i, ba9i chwiya w tgoul salit w thannit", "Yallah batal, countdown ma kaytsennach walakin nta wajed lih", "Bro, kol nhar kaydoz b salam w nhar t7lila tani", "Sadi9i, t7lila machi 3adou, hiya dalil 3la sa7tek", "Guess who is not scared of a little lab visit .... batal", "Batal, ghir wa9fa sgira f labo w rje3 l hayatak", "Ma3likch bro, nhar t7lila ghadi ydoz khfif", "Sadi9i, ma kayn la note la stress, ghir jawab w ra7a", "Yallah batal, jismek ghadi ygoul lik merci 3la l ihtimam", "Bro, countdown sghir w lhamas dialek kbir", "Sadi9i, t7lila rendez-vous m3a sa7tek, w nta 9adha", "Guess who's taking care of business .... batal", "Batal, ba9i ayam 9lal w twelli hadi ghir dikra", "Ma3likch bro, nta a9rab l ra7a men lkhawf", "Sadi9i, kol rappel ghir rappel, w nta dayr li 3lik", "Yallah batal, ma tkhallish lkhawf ykber 3lik", "Bro, ghir dam sghir w jawab kbir, hadi hiya t7lila", "Sadi9i, sa7tek katstahl had lwa9t sghir", "Guess who's ready, steady, almost done .... batal", "Batal, 3ich lyoum w khalli ghadda 3la lwa9t", "Ma3likch bro, t7lila ghadi t3awnek tfhem jismek", "Sadi9i, countdown kayn9es w thabat kaytzad", "Yallah batal, wa9ef m3a sa7tek nhar b nhar", "Bro, nta 9adha w ana 3arefha men lwel", "Sadi9i, ghadi tdoz w trje3 mertah, b7al batal", "Guess who's going to be relieved very soon .... bro", "Batal, ma kayn hata haja tkhawfek, nta dayr li 3lik", "Ma3likch sadi9i, ana nfekrek kol nhar w nta kamel b thabat", "Bro, t7lila etape sgira f tri9 sa7a kbira", "Sadi9i, bsa7a w lhna men daba, ghadi tdoz b salam", "Yallah batal, countdown 9arreb ytsala w nta wajed"], "praiseMale": ["Bravo batal, prise tsajlat w nhar ykemmel", "Hana 3la sadi9i khda dwah, respect bro", "Guess who did it again .... batal", "Ma3likch bro, saliti b discipline w thabat", "Bsa7a w lhna batal, prise wslat l blastha", "Sadi9i ma kaynsach rasso, bravo 3lik", "Kol prise victoire bro, w lyoum rba7ti", "Batal, thabat howa sirr sa7a", "Merci bro 7it ma nsitich rasek lyoum", "Prise tsajlat sadi9i, w ana fakhor bik", "Yallah batal, salina hadi w lba9i dial nhar dialek", "Bravo bro, ghadda ghadi tchker rasek", "Geste sghir, far9 kbir, kamel hakda batal", "Hana 3la sadi9i dayr li 3lih w zayed", "Safii bro, dwa khda blassto w nta khdit ra7tek", "Guess who's on a streak .... batal", "Mzyan bzaf sadi9i, discipline hiya hadi", "Prise confirmee bro, w thabat howa l bonus", "Bravo batal, la taakhir la nissyan lyoum", "Sadi9i kayjawb sa7to b l ihtimam, respect", "Hakda kaytsala wa9t dwa bro, b hdo2 w 9owa", "Nta 9adha batal w bentiha lyoum tani", "Prise tsajlat f daftar sa7a bro, w daftar kaykber", "Bsa7tek sadi9i, daba kamel nhar w nta mertah", "Guess who's the main character .... batal"], "stockMale": ["Guess who's close to finish his medicine .... matnsach recharge batal", "9arreb ytsala dwa bro, wa9t recharge 9bel ma ykhlas", "Hana 3la sadi9i 9arreb ykammel dwah, zid stock", "Ma3likch batal, ghir matnsach tjib dwa jdid", "Stock kayn9es bro, pharmacie kattsennak", "Guess who's almost out of medicine .... recharge time batal", "Wa sadi9i, ba9i chwiya w ytsala, dir recharge daba", "Batal, dwa dialek 9arreb ysali, jib recharge w kamel", "Sadi9i kayfekker 9bel ma ykhlas stock, respect bro", "Ma tkhallihch ytsala batal, recharge w kamel b ra7a", "Stock sghir daba bro, wa9t tzid w tthanna", "Guess who needs a refill soon .... batal, w ana nfekrek"], "medFemale": ["Yallah azwina, dwa dialek kaytsennak w dayr lik l3in", "Hana 3la chkon ghayakhd dwah daba, b sourire w bla stress", "Ma3likch alfonon, ylh khodi hada w kamli nharek", "Guess who's on time for her medicine today .... nti azwina", "Wa lwa9t wsel azwina, w dwa dialek kaygoul lik ana hna", "Khudiha b hdo2, 30 secondes w rje3i l film dialek", "Hana 3la li ma katnsach sa7etha, yallah wa7da azwina", "Dwa dialek sghir, walakin lhamas dialo kbir, jawbih", "Ma kayn la taakhir la walo, ghir nti w kass lma w had l7abba", "Yallah lfannana, lartiste kathtem b sa7etha tani", "Sa7a hiya rras mal azwina, w nti ma katdayye3ich rras mal", "Guess who remembered without anyone telling her .... bravo men daba", "Hana 3la chkon dayra rendez-vous m3a sa7etha, khudiha w kamli", "Dwa dialek ma kaybghich ytsenna, kaybghi ychoufek mzyana", "Wa azwina, ghir wa7da w twelli libre, sahla 3lik", "Kol prise khatwa, w nti ghadya b khatwat thabtin", "Ma tfekrich bzaf, khudiha w khalli lba9i 3la lwa9t", "Hana 3la lfannana li kat3ref imta tkhdem w imta terta7", "Dwa dialek dayr lik clin d oeil, ma tkhallihch ytsenna azwina", "Yallah azwina, sba7 wla 3chiya, sa7tek dima 3ndha wa9tha", "Guess who's building good habits one pill at a time ....", "Khudi nafas, khudi dwa dialek, w sourire sghir l rasek", "Hana 3la chkon ghadi trebah nharha men daba", "Ma3likch alfonon, hadi ghir wa7da w salina", "Dwa dialek kaytsenna f blassto b7al sahbtek l9dima", "Wa lfannana, lwa9t dial dwa ma kaytsennach l inspiration", "Kol nhar katakhdiha f wa9tha, jismek kaygoul lik merci azwina", "Yallah azwina, wa7da w rje3i l dakchi li katbghi", "Hana 3la li wa9fa m3a rasha, khudiha w kamli", "Sa7tek katstahl jouj d9aye9, w nti katstahli sa7a mzyana", "Guess who showed up for herself today .... nti, daba khudiha", "Dwa dialek ma ghadi ykhallikch, nti tani ma tkhallihch bo7do", "Ma kayn la stress la drama azwina, ghir dwa w lma w sourire", "Yallah lfannana, had lprise hiya note sgira f symphonie sa7tek", "Hana 3la chkon kat3ref belli lwa9t howa sirr", "Khudiha b7al l9ahwa dialek, b hdo2 w bla 3ajala", "Wa azwina, ghadda ghadi tchker rasek 3la had lwa7da", "Dwa dialek kaygoul lik: merci 7it ma nsitinich", "Guess who's close to being done for today .... ghir hadi azwina", "Yallah azwina, prise wa7da w nhar ykemmel 3la khir", "Hana 3la lfannana li ma katkhallish sa7etha f liste d attente", "Ma3likch alfonon, ana nfekrek w nti ghir diri l geste", "Kol prise cadeau sghir l rasek dial ghadda azwina", "Dwa dialek w nti team, w team dialna ma kaykhsserch", "Wa lwa9t, wa azwina, wa l7abba, w salina l7ikaya", "Yallah, khudiha w khalli nhar ydoz khfif 3lik", "Hana 3la chkon ghayakhd dwah w ykemmel b far7a", "Sa7a ma katjich b sedfa azwina, katji b had les gestes", "Guess who is the main character today .... khudi dwa dialek", "Bsa7a w lhna azwina, ylh khodi hada w kamli"], "countdownFemale": ["T7lila 9erbat azwina, w nti wajda b7al dima", "Hana 3la chkon ghadi ydoz t7lila w yrje3 b sourire", "Ma3likch alfonon, t7lila ghir étape w ghadi tdoz", "Guess who's counting down like a pro .... ba9i chwiya azwina", "T7lila ma katkhawwefch li dayra li 3liha, w nti dayra li 3lik", "Wa azwina, ghir chwiya dial dam w bzaf dial ra7a men be3d", "Hana 3la lfannana li kathtem b sa7etha bla drama", "Countdown kayn9es, w nti dima a9wa men lkhawf azwina", "Ma tfekrich bzaf, lyoum nhar 3adi w ana m3ak", "T7lila hiya tsawira sgira 3la sa7tek, machi imti7an azwina", "Guess who's almost there .... kamli hakda", "Yallah azwina, nhar b nhar w ghadi nwslo b hdo2", "Hana 3la chkon ghadi ythanna 3la rasso 9rib", "Sa7a hiya rras mal, w t7lila hiya l inventaire dialha azwina", "Ma3likch alfonon, ana nfekrek kol nhar w nti ghir sourire", "T7lila 9erbat walakin nti a9rab l ra7a azwina", "Wa lfannana, countdown ma kaytsennach, walakin nti wajda lih", "Kol nhar kaydoz b salam, w nhar t7lila ghadi ydoz tani b salam", "Hana 3la li kat3ref belli sa7etha aham", "Guess who is not scared of a little lab visit .... azwina", "Ghir wa9fa sgira f labo w rje3i l hayatak azwina", "T7lila machi 3adou, hiya sahbtek li katgoul lik l7a9i9a", "Yallah azwina, ba9i chwiya w tgouli salit w thannit", "Hana 3la chkon ghadi ykammel countdown b far7a", "Ma kayn la note la stress azwina, ghir jawab w ra7a", "Wa azwina, jismek ghadi ygoul lik merci 3la had l ihtimam", "Countdown sghir, w lhamas dialek kbir azwina", "Guess who's taking care of business .... t7lila 9erbat", "Ma3likch alfonon, nhar t7lila ghadi ydoz khfif 3lik", "Hana 3la lfannana li ma katkhallish lkhawf ykber", "T7lila ghir rendez-vous m3a sa7tek, w sa7tek katbghik azwina", "Yallah azwina, kol rappel ghir clin d oeil meni lik", "Ba9i ayam 9lal w twelli had l7ikaya ghir dikra azwina", "Wa azwina, nti 9adda w ana 3arefha men lwel", "Hana 3la chkon ghadi ydoz w yrje3 mertah", "Guess who's ready, steady, almost done .... azwina", "Ma tfekrich f nhar t7lila, 3ichi lyoum w khalli ghadda 3liya", "T7lila ghadi t3awnek tfahmi jismek, machi bach tkhawfek", "Yallah lfannana, countdown kayn9es w sourire kaytzad", "Hana 3la li wa9fa m3a sa7etha nhar b nhar", "Ghir dam sghir w jawab kbir, hadi hiya t7lila azwina", "Ma3likch alfonon, ana m3ak f countdown ligne b ligne", "Wa azwina, sa7tek katstahl had lwa9t sghir", "Guess who's going to be relieved very soon ....", "Bsa7a w lhna men daba azwina, t7lila ghadi tdoz b salam"], "praiseFemale": ["Hana 3la chkon khda dwah, bravo azwina", "Safii alfonon, prise tsajlat w nhar ykemmel", "Guess who did it again .... nti azwina, bravo", "Ma3likch, saliti w b sourire, hakda kaykounou lfannanat", "Bsa7a w lhna azwina, prise wslat l blastha", "Hana 3la li ma katnsach rasha", "Kol prise victoire sgira, w lyoum rba7ti azwina", "Wa lfannana, thabat howa sirr sa7a", "Merci 7it ma nsitich rasek lyoum azwina", "Prise tsajlat, w ana fakhora bik chwiya, ghir chwiya", "Yallah azwina, salina hadi, lba9i dial nhar dialek", "Bravo azwina, ghadda ghadi tchker rasek", "Geste sghir, far9 kbir, kamli hakda alfonon", "Hana 3la chkon dayra li 3liha w zayed", "Safii azwina, dwa khda blassto w nti khditi ra7tek", "Guess who's on a streak .... kamli azwina", "Mzyan bzaf, discipline b sourire hiya hadi azwina", "Prise confirmée, w sourire dialek howa l bonus", "Bravo azwina, la taakhir la nissyan lyoum", "Hana 3la lfannana li katjawb sa7etha b l ihtimam", "Hakda kaytsala wa9t dwa, b hdo2 w far7a azwina", "Nti 9adda w bentiha lyoum tani, bravo azwina", "Prise tsajlat f daftar sa7a, w daftar kaykber", "Bsa7tek azwina, daba kamli nhar w nti mertaha", "Guess who's the main character .... bravo alfonon"], "stockFemale": ["Guess who's close to finish her medicine .... matnsaych recharge azwina", "9arreb ytsala dwa azwina, wa9t recharge 9bel ma ykhlas", "Hana 3la chkon 9arreb ykammel dwah, zidi stock azwina", "Ma3likch alfonon, ghir matnsaych tjibi dwa jdid", "Stock kayn9es azwina, pharmacie kattsennak b sourire", "Guess who's almost out of medicine .... recharge time azwina", "Wa azwina, ba9i chwiya w ytsala, diri recharge daba", "Dwa dialek kaygoul lik: 9arrebt nsali, jib lia sahbi jdid", "Hana 3la lfannana li katfekker 9bel ma ykhlas stock", "Ma tkhallihch ytsala azwina, recharge w kamli b ra7a", "Stock sghir daba azwina, wa9t tzidi w tthannay", "Guess who needs a refill soon .... nti, w ana nfekrek"]};
+const KEY="dawatime_pwa_v1";
+const COLORS=["#0B5D52","#FF7A59","#F5B544","#4A7DFF","#9B5DE5","#E56399","#2AA198","#D64545"];
+let S=load();
+let tab="today", demoStep=null, editingMed=null, editingAppt=null, editingAnalysis=null, detailMed=null;
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.settings)return s}catch(e){}
+ return {settings:{name:"",gender:"male",darija:true,snoozeMin:15,escalationMin:30,notif:true,onboarded:false},meds:[],intakes:{},measures:[],appointments:[],analyses:[],stockLog:[],bags:{},notified:{}};}
+function save(){localStorage.setItem(KEY,JSON.stringify(S));}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const pad=n=>String(n).padStart(2,"0");
+const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const todayISO=()=>iso(new Date());
+function fmtDate(s){if(!s)return"";const d=new Date(s+"T12:00");return d.toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"});}
+function daysBetween(a,b){return Math.round((new Date(b+"T12:00")-new Date(a+"T12:00"))/864e5);}
+function toast(msg){const t=document.createElement("div");t.className="toast";t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),3600);}
+/* Darija shuffle-bag */
+function darija(cat){if(!S.settings.darija)return"";
+ const g=S.settings.gender==="female"?"Female":"Male";
+ const pool=DARIJA[cat+g]||[];if(!pool.length)return"";
+ const bk=cat+g;let bag=S.bags[bk];
+ if(!bag||!bag.length){bag=pool.map((_,i)=>i);for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]];}}
+ const idx=bag.pop();S.bags[bk]=bag;save();return pool[idx];}
+/* Scheduling logic */
+function medActiveOn(med,dateISO){if(!med.active)return false;
+ const d=new Date(dateISO+"T12:00");
+ if(med.days&&med.days.length&&!med.days.includes(d.getDay()))return false;
+ if(med.start&&dateISO<med.start)return false;
+ if(med.end&&dateISO>med.end)return false;
+ if(med.cycleOn>0&&med.cycleOff>0&&med.start){const n=daysBetween(med.start,dateISO);if(n<0)return false;if(n%(med.cycleOn+med.cycleOff)>=med.cycleOn)return false;}
+ return true;}
+function dosesOn(dateISO){const out=[];
+ for(const med of S.meds){if(!medActiveOn(med,dateISO))continue;
+  for(const time of med.times||[]){const key=med.id+"|"+dateISO+"|"+time;
+   const rec=S.intakes[key]||{status:"pending"};
+   out.push({med,date:dateISO,time,key,status:rec.status,snoozeUntil:rec.snoozeUntil||0,esc:rec.esc||0});}}
+ return out.sort((a,b)=>a.time.localeCompare(b.time));}
+function dosesPerDay(med){return (med.times||[]).length||1;}
+function daysSupply(med){return Math.floor(med.stock/dosesPerDay(med));}
+function isLow(med){return med.stock<=med.low||daysSupply(med)<=3;}
+/* Stock transition — idempotent, keyed on original scheduled dose (v11 lesson) */
+function recordIntake(key,newStatus){
+ const [medId]=key.split("|");const med=S.meds.find(m=>m.id===medId);if(!med)return null;
+ const rec=S.intakes[key]||{status:"pending"};const prev=rec.status;
+ if(prev===newStatus&&newStatus!=="snoozed")return prev;
+ if(prev!=="taken"&&newStatus==="taken")med.stock=Math.max(0,med.stock-1);
+ if(prev==="taken"&&newStatus!=="taken")med.stock=med.stock+1;
+ rec.status=newStatus;rec.ts=Date.now();
+ if(newStatus==="snoozed")rec.snoozeUntil=Date.now()+S.settings.snoozeMin*60000;
+ if(newStatus==="taken"||newStatus==="skipped"){rec.snoozeUntil=0;closeNotifs(key);}
+ if(newStatus==="pending"){rec.snoozeUntil=0;rec.esc=0;}
+ S.intakes[key]=rec;save();return prev;}
+function adjustStock(med,newStock,reason){newStock=Math.max(0,Math.round(newStock));
+ const delta=newStock-med.stock;if(delta===0)return;
+ med.stock=newStock;S.stockLog.unshift({id:uid(),medId:med.id,delta,newStock,reason,ts:Date.now()});save();}
+/* Notifications */
+let swReg=null;
+async function initSW(){if("serviceWorker" in navigator){try{swReg=await navigator.serviceWorker.register("sw.js");
+ navigator.serviceWorker.addEventListener("message",e=>{const d=e.data||{};
+  if(d.type==="notif-action")handleNotifAction(d.action,d.key);});}catch(e){}}}
+function closeNotifs(key){if(swReg&&swReg.getNotifications)swReg.getNotifications({tag:key}).then(ns=>ns.forEach(n=>n.close())).catch(()=>{});}
+async function notify(title,body,tag,key){
+ if(!S.settings.notif||!("Notification" in window)||Notification.permission!=="granted")return;
+ const opts={body,tag,icon:"icon.svg",badge:"icon.svg",data:{key:key||""},
+  actions:key?[{action:"pris",title:"Pris ✓"},{action:"reporter",title:"Reporter"},{action:"sauter",title:"Sauter"}]:[]};
+ try{if(swReg)await swReg.showNotification(title,opts);else new Notification(title,opts);}catch(e){
+  try{const o2={...opts};delete o2.actions;new Notification(title,o2);}catch(_){}}}
+function handleNotifAction(action,key){if(!key)return;
+ const rec=S.intakes[key];
+ if(action==="pris"){if(rec&&rec.status==="taken")return;recordIntake(key,"taken");toast(darija("praise")||"Pris ✓");}
+ else if(action==="sauter"){recordIntake(key,"skipped");toast("Prise sautée");}
+ else if(action==="reporter"){if(rec&&(rec.status==="taken"||rec.status==="skipped"))return;recordIntake(key,"snoozed");toast("Reporté de "+S.settings.snoozeMin+" min");}
+ render();}
+function scheduler(){
+ const now=new Date(),nowMs=now.getTime(),today=todayISO();
+ for(const d of dosesOn(today)){
+  const due=new Date(today+"T"+d.time).getTime();
+  const rec=S.intakes[d.key]||{status:"pending"};
+  if(rec.status==="taken"||rec.status==="skipped")continue;
+  let fire=false,kind="";
+  if(rec.status==="snoozed"&&rec.snoozeUntil&&nowMs>=rec.snoozeUntil){fire=true;kind="snooze";}
+  else if(rec.status==="pending"&&nowMs>=due&&nowMs-due<12*3600e3){
+   const last=rec.lastNotified||0;
+   if(!last){fire=true;kind="due";}
+   else if(S.settings.escalationMin>0&&(rec.esc||0)<2&&nowMs-last>=S.settings.escalationMin*60000){fire=true;kind="esc";}}
+  if(fire){rec.status="pending";rec.snoozeUntil=0;rec.lastNotified=nowMs;
+   if(kind==="esc")rec.esc=(rec.esc||0)+1;S.intakes[d.key]=rec;save();
+   const line=isLow(d.med)?darija("stock"):darija("med");
+   notify("💊 "+d.med.name+" — "+d.time,(d.med.dosage?d.med.dosage+" · ":"")+(line||"C'est l'heure de ta prise"),d.key,d.key);
+   if(tab==="today")render();}}
+ /* countdown daily on open / while open */
+ for(const a of S.analyses){if(a.done)continue;const left=daysBetween(today,a.date);
+  if(left>=0&&left<=10){const nk="cd|"+a.id+"|"+today;
+   const rt=a.reminderTime||"09:00";
+   if(!S.notified[nk]&&pad(now.getHours())+":"+pad(now.getMinutes())>=rt){S.notified[nk]=1;save();
+    const title=left===0?"🧪 Lyoum nhar t7lila !":"🧪 T7lila : ba9i "+left+" iyam — "+left+" days to go";
+    notify(title,a.name+" · "+fmtDate(a.date)+(a.fasting&&left<=1?" · ⚠️ Matnsach, khassek tkoun sayem / à jeun":"")+"\n"+(darija("countdown")||""),nk,"");}}}
+ /* appointments 1h before */
+ for(const a of S.appointments){if(a.done)continue;
+  const when=new Date(a.date+"T"+(a.time||"09:00")).getTime();
+  const nk="appt|"+a.id;
+  if(!S.notified[nk]&&nowMs>=when-3600e3&&nowMs<when){S.notified[nk]=1;save();
+   notify("🩺 Rendez-vous dans 1 h",a.doctor+" · "+a.time+(a.location?" · "+a.location:""),nk,"");}}
+ /* low stock once/day */
+ for(const med of S.meds){if(!isLow(med))continue;const nk="low|"+med.id+"|"+today;
+  if(!S.notified[nk]){S.notified[nk]=1;save();
+   notify("⚠️ Stock bas : "+med.name,"Il reste "+med.stock+" ("+daysSupply(med)+" j). "+(darija("stock")||""),nk,"");}}
+}
+/* Rendering */
+const TABS=[["today","🏠","Aujourd'hui"],["meds","💊","Médicaments"],["progress","📈","Progrès"],["more","☰","Plus"]];
+function render(){const h=new Date().getHours();
+ const greet=h<12?"Bonjour":h<18?"Bon après-midi":"Bonsoir";
+ $("hsub").textContent=greet+(S.settings.name?", "+S.settings.name:"")+" · "+new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+ $("nav").innerHTML=TABS.map(t=>`<button class="${tab===t[0]?"on":""}" onclick="go('${t[0]}')"><span class="ic">${t[1]}</span>${t[2]}</button>`).join("");
+ ({today:viewToday,meds:viewMeds,progress:viewProgress,more:viewMore})[tab]();}
+function go(t){tab=t;detailMed=null;render();window.scrollTo(0,0);}
+function avatar(med,size){const s=size||48;
+ if(med.photo)return`<div class="avatar" style="width:${s}px;height:${s}px"><img src="${med.photo}" alt=""></div>`;
+ return`<div class="avatar" style="width:${s}px;height:${s}px;background:${med.color}">${esc((med.name||"?")[0].toUpperCase())}</div>`;}
+function groupOf(time){const h=+time.slice(0,2);return h<11?"🌅 Matin":h<15?"☀️ Midi":h<20?"🌆 Soir":"🌙 Nuit";}
+function viewToday(){const today=todayISO(),doses=dosesOn(today);
+ const taken=doses.filter(d=>d.status==="taken").length;
+ const pct=doses.length?Math.round(taken/doses.length*100):100;
+ const circ=2*Math.PI*34;
+ let html=`<div class="card"><div class="ringwrap">
+  <svg width="84" height="84"><circle cx="42" cy="42" r="34" fill="none" stroke="#E3EBE8" stroke-width="9"/>
+  <circle cx="42" cy="42" r="34" fill="none" stroke="#0E7A6A" stroke-width="9" stroke-linecap="round"
+   stroke-dasharray="${circ}" stroke-dashoffset="${circ*(1-pct/100)}" transform="rotate(-90 42 42)"/>
+  <text x="42" y="48" text-anchor="middle" font-size="19" font-weight="800" fill="#17302B">${pct}%</text></svg>
+  <div><h2 style="margin:0">Aujourd'hui</h2><div class="mut">${taken}/${doses.length} prises confirmées</div>
+  <div class="mut">${darijaLine()}</div></div></div></div>`;
+ const nextA=S.analyses.filter(a=>!a.done&&daysBetween(today,a.date)>=0&&daysBetween(today,a.date)<=10)
+  .sort((a,b)=>a.date.localeCompare(b.date))[0];
+ if(nextA){const left=daysBetween(today,nextA.date);
+  html+=`<div class="card" onclick="go('more');setTimeout(()=>document.getElementById('analyses').scrollIntoView({behavior:'smooth'}),50)">
+   <h2>🧪 ${left===0?"Lyoum nhar t7lila !":"T7lila : ba9i "+left+" iyam — "+left+" days to go"}</h2>
+   <div class="mut">${esc(nextA.name)} · ${fmtDate(nextA.date)}${nextA.fasting?" · à jeun / sayem":""}</div></div>`;}
+ const lows=S.meds.filter(m=>m.active&&isLow(m));
+ if(lows.length)html+=`<div class="card"><h2>⚠️ Stock bas</h2>${lows.map(m=>`<div class="row"><div class="grow"><b>${esc(m.name)}</b><div class="mut">Il reste ${m.stock} · ~${daysSupply(m)} jours</div></div><button class="btn small" onclick="quickRefill('${m.id}')">+10</button></div>`).join("")}</div>`;
+ if(!S.meds.length)html+=`<div class="card empty"><div class="big">💊</div><p>Aucun médicament pour l'instant.</p><button class="btn primary" onclick="openMedForm()">Ajouter mon premier médicament</button></div>`;
+ else if(!doses.length)html+=`<div class="card empty"><div class="big">🌿</div><p>Aucune prise prévue aujourd'hui.</p></div>`;
+ let lastGroup="";
+ for(const d of doses){const g=groupOf(d.time);
+  if(g!==lastGroup){html+=`<h3 style="margin:18px 4px 8px">${g}</h3>`;lastGroup=g;}
+  const overdue=d.status==="pending"&&new Date(today+"T"+d.time)<new Date();
+  html+=`<div class="card ${overdue?"overdue":""} ${d.status==="taken"||d.status==="skipped"?"done":""}">
+   <div class="row">${avatar(d.med)}<div class="grow"><b>${esc(d.med.name)}</b> <span class="mut">${esc(d.med.dosage||"")}</span>
+   <div class="mut">🕐 ${d.time}${overdue?" · en retard":""}${d.status==="snoozed"?" · reporté":""}</div></div>
+   ${d.status==="taken"?'<span class="chip good">Pris ✓</span>':d.status==="skipped"?'<span class="chip">Sauté</span>':""}</div>
+   <div class="row" style="margin-top:12px">
+   ${d.status==="taken"||d.status==="skipped"
+     ?`<button class="btn small grow" onclick="undoDose('${d.key}')">Annuler</button>`
+     :`<button class="btn primary grow" onclick="takeDose('${d.key}')">Pris ✓</button>
+       <button class="btn grow" onclick="snoozeDose('${d.key}')">Reporter ${S.settings.snoozeMin} min</button>
+       <button class="btn grow" onclick="skipDose('${d.key}')">Sauter</button>`}
+   </div></div>`;}
+ $("app").innerHTML=html;}
+function darijaLine(){return S.settings.darija?esc(S.settings.gender==="female"?"Ma3likch alfonon, nhar zwin ghadi ydoz":"Yallah batal, nhar jdid w discipline jdida"):"";}
+function takeDose(k){recordIntake(k,"taken");toast(darija("praise")||"Pris ✓");render();}
+function skipDose(k){recordIntake(k,"skipped");render();}
+function snoozeDose(k){recordIntake(k,"snoozed");toast("Reporté de "+S.settings.snoozeMin+" min");render();}
+function undoDose(k){recordIntake(k,"pending");render();}
+function quickRefill(id){const m=S.meds.find(x=>x.id===id);adjustStock(m,m.stock+10,"Recharge");toast(darija("praise")||"Stock rechargé");render();}
+function viewMeds(){if(detailMed)return viewMedDetail(detailMed);
+ let html=`<button class="btn primary" style="width:100%;margin-bottom:14px" onclick="openMedForm()">＋ Ajouter un médicament</button>`;
+ if(!S.meds.length)html+=`<div class="card empty"><div class="big">💊</div><p>Aucun médicament.</p></div>`;
+ for(const m of S.meds){html+=`<div class="card" onclick="detailMed='${m.id}';render()"><div class="row">${avatar(m)}
+  <div class="grow"><b>${esc(m.name)}</b> <span class="mut">${esc(m.dosage||"")} ${esc(m.form||"")}</span>
+  <div class="mut">🕐 ${(m.times||[]).join(", ")||"—"}</div></div>
+  <span class="chip ${isLow(m)?"bad":"good"}">Stock ${m.stock}</span></div></div>`;}
+ $("app").innerHTML=html;}
+function viewMedDetail(id){const m=S.meds.find(x=>x.id===id);if(!m){detailMed=null;return viewMeds();}
+ const hist=S.stockLog.filter(l=>l.medId===id).slice(0,10);
+ $("app").innerHTML=`<button class="btn small" onclick="detailMed=null;render()">← Retour</button>
+ <div class="card" style="margin-top:12px"><div class="row">${avatar(m,64)}<div class="grow"><h2 style="margin:0">${esc(m.name)}</h2>
+ <div class="mut">${esc(m.dosage||"")} · ${esc(m.form||"")}</div></div></div>
+ <h3>Stock : ${m.stock} <span class="mut">(~${daysSupply(m)} jours d'avance)</span></h3>
+ <div class="bar"><i style="width:${Math.min(100,m.stock/Math.max(1,m.low*4)*100)}%"></i></div>
+ <div class="row" style="margin-top:12px;flex-wrap:wrap">
+  <button class="btn small" onclick="refill('${m.id}',10)">+10</button>
+  <button class="btn small" onclick="refill('${m.id}',30)">+30</button>
+  <button class="btn small" onclick="refill('${m.id}',60)">+60</button>
+  <button class="btn small primary" onclick="openStockAdjust('${m.id}')">Ajuster le stock</button></div>
+ <h3>Planification</h3><div class="mut">Heures : ${(m.times||[]).join(", ")||"—"}<br>
+ Jours : ${m.days&&m.days.length?m.days.map(d=>["Dim","Lun","Mar","Mer","Jeu","Ven","Sam"][d]).join(", "):"Tous les jours"}<br>
+ ${m.start?"Début : "+fmtDate(m.start)+"<br>":""}${m.end?"Fin : "+fmtDate(m.end)+"<br>":""}
+ ${m.cycleOn?"Cycle : "+m.cycleOn+" j prise / "+m.cycleOff+" j pause<br>":""}
+ Seuil d'alerte : ${m.low}${m.notes?"<br>Notes : "+esc(m.notes):""}</div>
+ <div class="row" style="margin-top:14px"><button class="btn grow" onclick="openMedForm('${m.id}')">Modifier</button>
+ <button class="btn danger grow" onclick="deleteMed('${m.id}')">Supprimer</button></div></div>
+ <div class="card"><h2>Historique du stock</h2>
+ ${hist.length?hist.map(l=>`<div class="listitem row"><div class="grow">${esc(l.reason)}<div class="mut">${new Date(l.ts).toLocaleString("fr-FR")}</div></div><b>${l.delta>0?"+":""}${l.delta}</b><span class="chip">→ ${l.newStock}</span></div>`).join(""):'<p class="mut">Aucun ajustement.</p>'}
+ </div>`;}
+function refill(id,n){const m=S.meds.find(x=>x.id===id);adjustStock(m,m.stock+n,"Recharge");toast(darija("praise")||"Stock rechargé");render();}
+function deleteMed(id){if(!confirm("Supprimer ce médicament ?"))return;
+ S.meds=S.meds.filter(m=>m.id!==id);detailMed=null;save();render();}
+function openStockAdjust(id){const m=S.meds.find(x=>x.id===id);
+ sheet(`<h2>Ajuster le stock — ${esc(m.name)}</h2>
+ <label>Stock exact (compté)</label><input id="sa-val" type="number" min="0" value="${m.stock}">
+ <div class="row"><button class="btn grow" onclick="saStep(-1)">−1</button><button class="btn grow" onclick="saStep(1)">+1</button></div>
+ <h3>Ou ajustement ±N</h3><div class="grid2"><input id="sa-delta" type="number" placeholder="ex. -3 perdu, +2 trouvé">
+ <select id="sa-reason"><option>Correction</option><option>Recharge</option><option>Perdu</option><option>Trouvé</option></select></div>
+ <div class="row"><button class="btn grow" onclick="closeSheet()">Annuler</button>
+ <button class="btn primary grow" onclick="saveStockAdjust('${id}')">Enregistrer</button></div>`);}
+function saStep(n){const i=$("sa-val");i.value=Math.max(0,(+i.value||0)+n);}
+function saveStockAdjust(id){const m=S.meds.find(x=>x.id===id);const delta=$("sa-delta").value;
+ if(delta!=="")adjustStock(m,m.stock+(+delta),$("sa-reason").value);
+ else adjustStock(m,+$("sa-val").value,$("sa-reason").value);
+ closeSheet();render();}
+function sheet(html){$("overlay").innerHTML=`<div class="modal" onclick="if(event.target===this)closeSheet()"><div class="sheet">${html}</div></div>`;}
+function closeSheet(){$("overlay").innerHTML="";}
+let formDays=[],formPhoto=null,formColor=COLORS[0];
+function openMedForm(id){editingMed=id||null;const m=id?S.meds.find(x=>x.id===id):null;
+ formDays=m?[...(m.days||[])]:[];formPhoto=m?m.photo:null;formColor=m?m.color:COLORS[S.meds.length%COLORS.length];
+ const dayNames=["D","L","M","M","J","V","S"];
+ sheet(`<h2>${m?"Modifier":"Ajouter"} un médicament</h2>
+ <label>Nom</label><input id="f-name" value="${esc(m?m.name:"")}" placeholder="ex. Doliprane">
+ <div class="grid2"><div><label>Dosage</label><input id="f-dosage" value="${esc(m?m.dosage:"")}" placeholder="500 mg"></div>
+ <div><label>Forme</label><select id="f-form">${["Comprimé","Gélule","Sirop","Injection","Gouttes","Pommade","Autre"].map(f=>`<option ${m&&m.form===f?"selected":""}>${f}</option>`).join("")}</select></div></div>
+ <label>Photo (optionnel)</label><input id="f-photo" type="file" accept="image/*" onchange="onPhoto(this)">
+ <div id="f-photo-prev">${formPhoto?`<img src="${formPhoto}" style="width:72px;height:72px;object-fit:cover;border-radius:14px">`:""}</div>
+ <label>Couleur</label><div class="row" style="flex-wrap:wrap;margin-bottom:12px">${COLORS.map(c=>`<button onclick="formColor='${c}';this.parentNode.querySelectorAll('button').forEach(b=>b.style.outline='');this.style.outline='3px solid #17302B'" style="width:38px;height:38px;border-radius:50%;border:0;background:${c};${c===formColor?"outline:3px solid #17302B":""}"></button>`).join("")}</div>
+ <label>Heures (séparées par virgule)</label><input id="f-times" value="${esc(m?(m.times||[]).join(", "):"08:00")}" placeholder="08:00, 20:00">
+ <label>Jours (vide = tous les jours)</label><div class="days">${dayNames.map((d,i)=>`<button class="${formDays.includes(i)?"on":""}" onclick="toggleDay(${i},this)">${d}</button>`).join("")}</div>
+ <div class="grid2"><div><label>Stock actuel</label><input id="f-stock" type="number" min="0" value="${m?m.stock:30}"></div>
+ <div><label>Seuil d'alerte</label><input id="f-low" type="number" min="0" value="${m?m.low:7}"></div></div>
+ <div class="grid2"><div><label>Date début</label><input id="f-start" type="date" value="${m?m.start||"":""}"></div>
+ <div><label>Date fin</label><input id="f-end" type="date" value="${m?m.end||"":""}"></div></div>
+ <div class="grid2"><div><label>Cycle : jours de prise</label><input id="f-con" type="number" min="0" value="${m?m.cycleOn||0:0}"></div>
+ <div><label>Cycle : jours de pause</label><input id="f-coff" type="number" min="0" value="${m?m.cycleOff||0:0}"></div></div>
+ <label>Notes</label><textarea id="f-notes" rows="2">${esc(m?m.notes||"":"")}</textarea>
+ <div class="row"><button class="btn grow" onclick="closeSheet()">Annuler</button>
+ <button class="btn primary grow" onclick="saveMed()">Enregistrer</button></div>`);}
+function toggleDay(i,btn){const p=formDays.indexOf(i);if(p>=0)formDays.splice(p,1);else formDays.push(i);btn.classList.toggle("on");}
+function onPhoto(input){const f=input.files[0];if(!f)return;const img=new Image();
+ img.onload=()=>{const c=document.createElement("canvas");const scale=Math.min(1,512/Math.max(img.width,img.height));
+  c.width=img.width*scale;c.height=img.height*scale;c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+  formPhoto=c.toDataURL("image/jpeg",.82);$("f-photo-prev").innerHTML=`<img src="${formPhoto}" style="width:72px;height:72px;object-fit:cover;border-radius:14px">`;};
+ img.src=URL.createObjectURL(f);}
+function saveMed(){const name=$("f-name").value.trim();if(!name){alert("Nom requis");return;}
+ const times=$("f-times").value.split(",").map(s=>s.trim()).filter(s=>/^\d{1,2}:\d{2}$/.test(s))
+  .map(s=>pad(+s.split(":")[0])+":"+s.split(":")[1]);
+ const data={name,dosage:$("f-dosage").value.trim(),form:$("f-form").value,photo:formPhoto,color:formColor,
+  times,days:[...formDays].sort(),stock:Math.max(0,+$("f-stock").value||0),low:Math.max(0,+$("f-low").value||0),
+  start:$("f-start").value,end:$("f-end").value,cycleOn:+$("f-con").value||0,cycleOff:+$("f-coff").value||0,
+  notes:$("f-notes").value.trim(),active:true};
+ if(editingMed){const m=S.meds.find(x=>x.id===editingMed);const oldStock=m.stock;
+  Object.assign(m,data);if(data.stock!==oldStock){S.stockLog.unshift({id:uid(),medId:m.id,delta:data.stock-oldStock,newStock:data.stock,reason:"Correction",ts:Date.now()});}}
+ else S.meds.push({id:uid(),...data});
+ save();closeSheet();render();}
+function adherence(days){let total=0,taken=0;
+ for(let i=0;i<days;i++){const d=new Date();d.setDate(d.getDate()-i);const ds=iso(d);
+  for(const dose of dosesOn(ds)){if(i===0&&new Date(ds+"T"+dose.time)>new Date()&&dose.status==="pending")continue;
+   total++;if(dose.status==="taken")taken++;}}
+ return total?Math.round(taken/total*100):100;}
+function viewProgress(){let cells="";
+ for(let i=29;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const ds=iso(d);
+  const doses=dosesOn(ds);const t=doses.filter(x=>x.status==="taken").length;
+  const col=!doses.length?"#EDF3F1":t===doses.length?"#0E7A6A":t>0?"#F5B544":"#F3C2C2";
+  cells+=`<div title="${ds}" style="aspect-ratio:1;border-radius:6px;background:${col};display:flex;align-items:center;justify-content:center;font-size:10px;color:#fff;font-weight:700">${d.getDate()}</div>`;}
+ const hist=Object.entries(S.intakes).filter(([,r])=>r.status==="taken"||r.status==="skipped")
+  .sort((a,b)=>(b[1].ts||0)-(a[1].ts||0)).slice(0,15);
+ $("app").innerHTML=`<div class="card"><h2>Observance</h2>
+ <div class="grid2"><div><div style="font-size:34px;font-weight:800">${adherence(7)}%</div><div class="mut">7 derniers jours</div></div>
+ <div><div style="font-size:34px;font-weight:800">${adherence(30)}%</div><div class="mut">30 derniers jours</div></div></div></div>
+ <div class="card"><h2>Calendrier — 30 jours</h2>
+ <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px">${cells}</div>
+ <div class="mut" style="margin-top:8px">Vert = tout pris · Jaune = partiel · Rouge = manqué</div></div>
+ <div class="card"><h2>Historique récent</h2>
+ ${hist.length?hist.map(([k,r])=>{const[medId,date,time]=k.split("|");const m=S.meds.find(x=>x.id===medId);
+  return`<div class="listitem row"><div class="grow"><b>${esc(m?m.name:"(supprimé)")}</b><div class="mut">${fmtDate(date)} · ${time}</div></div>
+  <span class="chip ${r.status==="taken"?"good":""}">${r.status==="taken"?"Pris ✓":"Sauté"}</span></div>`;}).join(""):'<p class="mut">Aucune prise enregistrée.</p>'}
+ </div>`;}
+function viewMore(){const today=todayISO();
+ $("app").innerHTML=`
+ <div class="card" id="analyses"><h2>🧪 Analyses (t7lila)</h2>
+ ${S.analyses.length?[...S.analyses].sort((a,b)=>a.date.localeCompare(b.date)).map(a=>{const left=daysBetween(today,a.date);
+  return`<div class="listitem row" style="${a.done||left<0?"opacity:.55":""}"><div class="grow"><b>${esc(a.name)}</b>
+  <div class="mut">${fmtDate(a.date)}${a.time?" · "+a.time:""}${a.lab?" · "+esc(a.lab):""}${a.fasting?" · à jeun":""}</div></div>
+  <span class="chip ${left===0?"bad":left<=10&&left>0?"warn":""}">${a.done?"Fait ✓":left===0?"Lyoum !":left>0?"J-"+left:"Passé"}</span>
+  <button class="btn small" onclick="openAnalysisForm('${a.id}')">✏️</button></div>`;}).join(""):'<p class="mut">Aucune analyse. Ajoute ta t7lila pour le countdown J-10.</p>'}
+ <button class="btn primary" style="width:100%;margin-top:10px" onclick="openAnalysisForm()">＋ Ajouter une analyse</button></div>
+
+ <div class="card"><h2>🩺 Rendez-vous</h2>
+ ${S.appointments.length?[...S.appointments].sort((a,b)=>a.date.localeCompare(b.date)).map(a=>
+  `<div class="listitem row" style="${a.done?"opacity:.55":""}"><div class="grow"><b>${esc(a.doctor)}</b>
+   <div class="mut">${fmtDate(a.date)} · ${a.time||""}${a.location?" · "+esc(a.location):""}</div>
+   ${a.questions?`<div class="mut">❓ ${esc(a.questions)}</div>`:""}</div>
+   <button class="btn small" onclick="toggleAppt('${a.id}')">${a.done?"↩":"✓"}</button>
+   <button class="btn small" onclick="openApptForm('${a.id}')">✏️</button></div>`).join(""):'<p class="mut">Aucun rendez-vous.</p>'}
+ <button class="btn primary" style="width:100%;margin-top:10px" onclick="openApptForm()">＋ Ajouter un rendez-vous</button></div>
+
+ <div class="card"><h2>📏 Mesures</h2>
+ <div class="grid2"><select id="ms-type"><option>Tension</option><option>Glycémie</option><option>Poids</option><option>Température</option><option>Symptôme</option><option>Note</option></select>
+ <input id="ms-val" placeholder="Valeur (ex. 120/80)"></div>
+ <button class="btn primary" style="width:100%" onclick="addMeasure()">Ajouter la mesure</button>
+ ${S.measures.slice(0,10).map(m=>`<div class="listitem row"><div class="grow"><b>${esc(m.type)}</b> — ${esc(m.value)}
+  <div class="mut">${new Date(m.ts).toLocaleString("fr-FR")}</div></div>
+  <button class="btn small danger" onclick="delMeasure('${m.id}')">✕</button></div>`).join("")}</div>
+
+ <div class="card"><h2>📦 Inventaire</h2>
+ ${S.meds.length?S.meds.map(m=>`<div class="listitem"><div class="row">${avatar(m,40)}<div class="grow"><b>${esc(m.name)}</b>
+  <div class="mut">Stock ${m.stock} · ~${daysSupply(m)} jours</div></div>
+  <button class="btn small" onclick="quickRefill('${m.id}')">+10</button>
+  <button class="btn small" onclick="openStockAdjust('${m.id}')">Ajuster</button></div>
+  <div class="bar" style="margin-top:8px"><i style="width:${Math.min(100,m.stock/Math.max(1,m.low*4)*100)}%"></i></div></div>`).join(""):'<p class="mut">Aucun médicament.</p>'}</div>
+
+ <div class="card"><h2>⚙️ Paramètres</h2>
+ <label>Prénom</label><input id="st-name" value="${esc(S.settings.name)}" onchange="S.settings.name=this.value;save();render()">
+ <label>Je suis</label><div class="seg">
+  <button class="${S.settings.gender==="male"?"on":""}" onclick="setGender('male')">Homme</button>
+  <button class="${S.settings.gender==="female"?"on":""}" onclick="setGender('female')">Femme</button></div>
+ <div class="row"><div class="grow"><b>Lignes en darija</b><div class="mut">Batal/bro/sadi9i ou azwina/alfonon selon le profil</div></div>
+ <button class="btn small ${S.settings.darija?"primary":""}" onclick="S.settings.darija=!S.settings.darija;save();render()">${S.settings.darija?"Activé":"Désactivé"}</button></div>
+ <button class="btn" style="width:100%;margin:10px 0" onclick="toast(darija('med')||'Active les lignes darija')">Ligne surprise 🎲</button>
+ <div class="grid2"><div><label>Report (min)</label><select onchange="S.settings.snoozeMin=+this.value;save()">
+  ${[5,10,15,30].map(n=>`<option ${S.settings.snoozeMin===n?"selected":""}>${n}</option>`).join("")}</select></div>
+ <div><label>Escalade (min, 0=off)</label><select onchange="S.settings.escalationMin=+this.value;save()">
+  ${[0,15,30,60].map(n=>`<option ${S.settings.escalationMin===n?"selected":""}>${n}</option>`).join("")}</select></div></div>
+ <h3>🔔 Notifications web — la vérité</h3>
+ <p class="mut" style="line-height:1.55">Sur iPhone : notifications web possibles seulement avec <b>iOS 16.4+</b> ET l'app ajoutée à l'<b>écran d'accueil</b> (Safari → Partager → Sur l'écran d'accueil). Ici tout est 100 % local, sans serveur push : les rappels sonnent de façon fiable quand l'app ou le navigateur est vivant/ouvert récemment. Fermée depuis longtemps, une PWA ne peut pas garantir l'alarme à la minute, et jamais le plein écran comme l'app Android. Pour les prises critiques, garde l'app Android comme alarme principale.</p>
+ <button class="btn primary" style="width:100%" onclick="askNotif()">Autoriser les notifications</button>
+ <div class="mut" style="margin-top:8px">Statut : ${"Notification" in window?Notification.permission:"non supporté"}</div>
+ <button class="btn" style="width:100%;margin-top:12px" onclick="startDemo()">🎬 Revoir la démo</button></div>
+
+ <div class="card"><h2>💾 Sauvegarde</h2>
+ <div class="row"><button class="btn grow" onclick="exportBackup()">Exporter JSON</button>
+ <label class="btn grow" style="text-align:center">Importer<input type="file" accept=".json,application/json" style="display:none" onchange="importBackup(this)"></label></div>
+ <button class="btn danger" style="width:100%;margin-top:12px" onclick="resetAll()">Tout effacer</button>
+ <p class="mut">DawaTime PWA — 100 % local, aucune pub, aucun compte, aucun tracking. Les photos sont incluses dans l'export JSON de cette version web.</p></div>`;}
+function setGender(g){S.settings.gender=g;save();render();toast(darija("med"));}
+async function askNotif(){if(!("Notification" in window)){alert("Notifications non supportées sur ce navigateur.");return;}
+ const p=await Notification.requestPermission();toast("Notifications : "+p);
+ if(p==="granted")notify("💊 DawaTime","Notifications activées. "+(darija("med")||""),"test","");render();}
+function addMeasure(){const v=$("ms-val").value.trim();if(!v)return;
+ S.measures.unshift({id:uid(),type:$("ms-type").value,value:v,ts:Date.now()});save();render();}
+function delMeasure(id){S.measures=S.measures.filter(m=>m.id!==id);save();render();}
+function toggleAppt(id){const a=S.appointments.find(x=>x.id===id);a.done=!a.done;save();render();}
+function openApptForm(id){editingAppt=id||null;const a=id?S.appointments.find(x=>x.id===id):null;
+ sheet(`<h2>${a?"Modifier":"Ajouter"} un rendez-vous</h2>
+ <label>Médecin / titre</label><input id="ap-doc" value="${esc(a?a.doctor:"")}">
+ <div class="grid2"><div><label>Date</label><input id="ap-date" type="date" value="${a?a.date:todayISO()}"></div>
+ <div><label>Heure</label><input id="ap-time" type="time" value="${a?a.time||"09:00":"09:00"}"></div></div>
+ <label>Lieu</label><input id="ap-loc" value="${esc(a?a.location||"":"")}">
+ <label>Questions à poser</label><textarea id="ap-q" rows="3">${esc(a?a.questions||"":"")}</textarea>
+ <div class="row"><button class="btn grow" onclick="closeSheet()">Annuler</button>
+ ${a?`<button class="btn danger" onclick="delAppt('${a.id}')">Supprimer</button>`:""}
+ <button class="btn primary grow" onclick="saveAppt()">Enregistrer</button></div>`);}
+function saveAppt(){const data={doctor:$("ap-doc").value.trim(),date:$("ap-date").value,time:$("ap-time").value,
+ location:$("ap-loc").value.trim(),questions:$("ap-q").value.trim()};
+ if(!data.doctor||!data.date){alert("Titre et date requis");return;}
+ if(editingAppt)Object.assign(S.appointments.find(x=>x.id===editingAppt),data);
+ else S.appointments.push({id:uid(),done:false,...data});
+ save();closeSheet();render();}
+function delAppt(id){S.appointments=S.appointments.filter(a=>a.id!==id);save();closeSheet();render();}
+function openAnalysisForm(id){editingAnalysis=id||null;const a=id?S.analyses.find(x=>x.id===id):null;
+ sheet(`<h2>${a?"Modifier":"Ajouter"} une analyse (t7lila)</h2>
+ <label>Nom</label><input id="an-name" value="${esc(a?a.name:"")}" placeholder="T7lila dial dam">
+ <div class="grid2"><div><label>Date</label><input id="an-date" type="date" value="${a?a.date:todayISO()}"></div>
+ <div><label>Heure (optionnel)</label><input id="an-time" type="time" value="${a?a.time||"":""}"></div></div>
+ <label>Laboratoire / lieu</label><input id="an-lab" value="${esc(a?a.lab||"":"")}">
+ <label>Rappel quotidien à</label><input id="an-rem" type="time" value="${a?a.reminderTime||"09:00":"09:00"}">
+ <div class="row"><div class="grow"><b>À jeun / sayem</b></div>
+ <input id="an-fast" type="checkbox" style="width:auto" ${a&&a.fasting?"checked":""}></div>
+ <label>Notes</label><textarea id="an-notes" rows="2">${esc(a?a.notes||"":"")}</textarea>
+ <div class="row"><button class="btn grow" onclick="closeSheet()">Annuler</button>
+ ${a?`<button class="btn danger" onclick="delAnalysis('${a.id}')">Supprimer</button>`:""}
+ <button class="btn primary grow" onclick="saveAnalysis()">Enregistrer</button></div>
+ <p class="mut">Countdown : rappel chaque jour dès J-10, à l'heure choisie, quand l'app est ouverte ou vivante.</p>`);}
+function saveAnalysis(){const data={name:$("an-name").value.trim(),date:$("an-date").value,time:$("an-time").value,
+ lab:$("an-lab").value.trim(),reminderTime:$("an-rem").value||"09:00",fasting:$("an-fast").checked,notes:$("an-notes").value.trim()};
+ if(!data.name||!data.date){alert("Nom et date requis");return;}
+ if(editingAnalysis)Object.assign(S.analyses.find(x=>x.id===editingAnalysis),data);
+ else S.analyses.push({id:uid(),done:false,...data});
+ save();closeSheet();render();}
+function delAnalysis(id){S.analyses=S.analyses.filter(a=>a.id!==id);save();closeSheet();render();}
+function exportBackup(){const blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="dawatime-sauvegarde.json";a.click();}
+function importBackup(input){const f=input.files[0];if(!f)return;const r=new FileReader();
+ r.onload=()=>{try{const data=JSON.parse(r.result);if(!data.settings||!Array.isArray(data.meds))throw 0;
+  if(!confirm("Remplacer toutes les données locales par cette sauvegarde ?"))return;
+  S=data;save();render();toast("Sauvegarde importée ✓");}catch(e){alert("Fichier invalide");}};
+ r.readAsText(f);}
+function resetAll(){if(!confirm("Tout effacer définitivement ?"))return;localStorage.removeItem(KEY);S=load();render();}
+/* Demo 12 steps */
+const DEMO=[
+["💊","Bienvenue sur DawaTime","Ton rappel de médicaments, 100 % local, sans pub ni compte.","Cette démo explique chaque fonction et comment la régler. Suivant pour continuer, Passer pour aller direct à l'app."],
+["➕","Ajouter un médicament","Nom, dosage, forme, couleur et photo de la boîte pour le reconnaître d'un coup d'œil.","Onglet Médicaments → ＋ Ajouter. Photo : bouton fichier, image réduite automatiquement."],
+["🕐","Horaires, jours, cycle","Plusieurs heures par jour, jours précis, dates début/fin, cycle prise/pause type 21/7.","Dans le formulaire : heures séparées par virgule (08:00, 20:00), jours en pastilles, cycle en jours."],
+["🏠","Aujourd'hui","Timeline Matin/Midi/Soir/Nuit, anneau d'observance, retards surlignés.","Pris ✓ confirme et décompte le stock. Reporter décale. Sauter passe. Annuler restaure le stock."],
+["🔔","Notifications web","La vérité : iPhone = iOS 16.4+ ET app sur l'écran d'accueil. Sans serveur, les rappels sont fiables app ouverte/vivante, pas d'alarme plein écran comme Android.","Plus → Paramètres → Autoriser les notifications. iPhone : Safari → Partager → Sur l'écran d'accueil."],
+["📦","Stock exact","Tu as compté 17, tu mets 17. Perdu, trouvé, recharge : tout est journalisé.","Détail médicament → Ajuster le stock : valeur exacte, −1/+1, ±N, motif. Alerte stock bas automatique."],
+["📏","Mesures","Tension, glycémie, poids, température, symptômes, notes.","Plus → Mesures : choisis le type, écris la valeur (ex. 120/80), Ajouter."],
+["🩺","Rendez-vous","Médecin, lieu, questions à poser, rappel 1 h avant quand l'app est vivante.","Plus → Rendez-vous → ＋ Ajouter. Coche ✓ quand c'est fait."],
+["🧪","Analyses t7lila","Countdown dès J-10 : ba9i 9 iyam, 8 iyam… jusqu'à Lyoum nhar t7lila, avec rappel à jeun.","Plus → Analyses → ＋ Ajouter : date, labo, sayem ou non, heure du rappel quotidien."],
+["💬","Lignes darija","Homme : batal / bro / sadi9i. Femme : azwina / alfonon, lignes douces. 132 lignes par genre, jamais la même deux fois de suite.","Plus → Paramètres : Je suis Homme/Femme, interrupteur darija, bouton Ligne surprise 🎲."],
+["💾","Sauvegarde","Export/import JSON de toutes tes données, photos incluses dans cette version web.","Plus → Sauvegarde → Exporter. Garde le fichier en lieu sûr, réimporte-le sur un autre téléphone."],
+["🎉","Prêt à commencer","Dis ton prénom, choisis Homme/Femme pour les lignes, et c'est parti.","Commencer, ou ajoute directement ton premier médicament. Démo rejouable dans Plus → Paramètres."]];
+function startDemo(){demoStep=0;renderDemo();}
+function renderDemo(){const[icon,title,text,how]=DEMO[demoStep];const last=demoStep===DEMO.length-1;
+ $("overlay").innerHTML=`<div class="demo">
+ <div class="mut" style="text-align:center">Étape ${demoStep+1}/${DEMO.length}</div>
+ <div class="bar" style="margin-top:8px"><i style="width:${(demoStep+1)/DEMO.length*100}%"></i></div>
+ <div class="icon">${icon}</div><h2>${title}</h2><p>${text}</p>
+ <div class="how"><b>Comment régler :</b><br>${how}</div>
+ ${last?`<label>Prénom (optionnel)</label><input id="demo-name" value="${esc(S.settings.name)}">
+ <div class="seg"><button class="${S.settings.gender==="male"?"on":""}" onclick="S.settings.gender='male';save();renderDemo()">Homme</button>
+ <button class="${S.settings.gender==="female"?"on":""}" onclick="S.settings.gender='female';save();renderDemo()">Femme</button></div>`:""}
+ <div class="dots">${DEMO.map((_,i)=>i===demoStep?"<b>●</b>":"●").join("")}</div>
+ <div class="row" style="margin-top:auto">
+ ${demoStep>0?`<button class="btn grow" onclick="demoStep--;renderDemo()">Précédent</button>`:`<button class="btn grow" onclick="finishDemo()">Passer</button>`}
+ ${last?`<button class="btn primary grow" onclick="finishDemo(true)">Commencer</button>`
+       :`<button class="btn primary grow" onclick="demoStep++;renderDemo()">Suivant</button>`}
+ </div>
+ ${last?`<button class="btn" style="margin-top:10px" onclick="finishDemo(true);go('meds');openMedForm()">💊 Ajouter mon premier médicament</button>`:""}
+ </div>`;}
+function finishDemo(saveName){if(saveName&&$("demo-name"))S.settings.name=$("demo-name").value.trim();
+ S.settings.onboarded=true;save();demoStep=null;$("overlay").innerHTML="";render();}
+/* Boot */
+(function(){const q=new URLSearchParams(location.search);
+ if(q.get("action")&&q.get("key")){handleNotifAction(q.get("action"),q.get("key"));
+  history.replaceState(null,"",location.pathname);}
+ initSW();render();
+ if(!S.settings.onboarded)startDemo();
+ scheduler();setInterval(scheduler,30000);
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden){scheduler();render();}});
+})();
+</script>
+</body>
+</html>
