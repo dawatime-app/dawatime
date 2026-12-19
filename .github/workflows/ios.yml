@@ -1,0 +1,71 @@
+name: DawaTime iOS
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build (simulator + unsigned archive)
+    runs-on: macos-14
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Generate app icon if missing
+        run: |
+          ICON=DawaTime/Assets.xcassets/AppIcon.appiconset/AppIcon1024.png
+          if [ ! -f "$ICON" ]; then
+            python3 - <<'PY'
+          import struct, zlib
+          w=h=1024
+          raw=b''.join(b'\x00'+bytes([11,93,82])*w for _ in range(h))
+          def chunk(t,d):
+              c=t+d
+              return struct.pack('>I',len(d))+c+struct.pack('>I',zlib.crc32(c)&0xffffffff)
+          png=b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',w,h,8,2,0,0,0))+chunk(b'IDAT',zlib.compress(raw))+chunk(b'IEND',b'')
+          open('DawaTime/Assets.xcassets/AppIcon.appiconset/AppIcon1024.png','wb').write(png)
+          PY
+          fi
+
+      - name: Build for iOS Simulator (no signing)
+        run: |
+          xcodebuild \
+            -project DawaTime.xcodeproj \
+            -scheme DawaTime \
+            -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Archive for iOS device (unsigned)
+        run: |
+          xcodebuild \
+            -project DawaTime.xcodeproj \
+            -scheme DawaTime \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath build/DawaTime.xcarchive \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            archive
+
+      - name: Package unsigned .app
+        run: |
+          mkdir -p build/Payload
+          cp -R build/DawaTime.xcarchive/Products/Applications/DawaTime.app build/Payload/
+          cd build && zip -r DawaTime-unsigned.zip Payload DawaTime.xcarchive
+          ls -lh DawaTime-unsigned.zip
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: DawaTime-iOS-unsigned
+          path: build/DawaTime-unsigned.zip
+          if-no-files-found: error
