@@ -60,14 +60,14 @@ final class Notifications: NSObject, UNUserNotificationCenterDelegate {
 
     // MARK: - Identifiers
 
-    private func medId(_ medId: Int, _ date: String, _ time: String) -> String { "med-\(medId)-\(date)-\(time)" }
+    private func reminderId(_ medId: Int, _ date: String, _ time: String) -> String { "med-\(medId)-\(date)-\(time)" }
     private func snoozeId(_ medId: Int, _ date: String, _ time: String) -> String { "snooze-\(medId)-\(date)-\(time)" }
     private func escalationId(_ step: Int, _ medId: Int, _ date: String, _ time: String) -> String {
         "esc\(step)-\(medId)-\(date)-\(time)"
     }
 
     func cancelIntake(medId: Int, date: String, time: String) {
-        let ids = [medId(medId, date, time), snoozeId(medId, date, time),
+        let ids = [reminderId(medId, date, time), snoozeId(medId, date, time),
                    escalationId(1, medId, date, time), escalationId(2, medId, date, time)]
         center.removePendingNotificationRequests(withIdentifiers: ids)
         center.removeDeliveredNotifications(withIdentifiers: ids)
@@ -138,7 +138,7 @@ final class Notifications: NSObject, UNUserNotificationCenterDelegate {
                     guard status == nil || status == .pending else { continue }
                     addMedicationReminder(med: med, date: iso, time: time, fire: fire,
                                           settings: settings, store: store,
-                                          identifier: medId(med.id, iso, time))
+                                          identifier: reminderId(med.id, iso, time))
                     scheduled += 1
                     scheduleEscalations(med: med, date: iso, time: time, fire: fire,
                                         settings: settings, store: store)
